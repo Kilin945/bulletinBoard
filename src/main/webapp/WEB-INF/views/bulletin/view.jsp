@@ -100,7 +100,7 @@
             <div class="alert expired-notice" role="alert">
                 <i class="fas fa-exclamation-triangle"></i>
                 <strong>注意：</strong>此公告已於 
-                <fmt:formatDate value="${bulletin.endDate}" pattern="yyyy年MM月dd日"/> 過期。
+                ${bulletin.endDate} 過期。
             </div>
         </c:if>
 
@@ -132,7 +132,14 @@
                                         <i class="fas fa-calendar-times"></i> 截止日期
                                     </h6>
                                     <p class="mb-0">
-                                        ${bulletin.endDate}
+                                        <c:choose>
+                                            <c:when test="${not empty bulletin.endDate}">
+                                                ${bulletin.endDate}
+                                            </c:when>
+                                            <c:otherwise>
+                                                <span class="text-muted">無期限</span>
+                                            </c:otherwise>
+                                        </c:choose>
                                     </p>
                                 </div>
                             </div>
@@ -169,7 +176,7 @@
                     </div>
                     <div class="card-body">
                         <div class="d-grid gap-2">
-                            <a href="${pageContext.request.contextPath}/bulletins/edit/${bulletin.id}" 
+                            <a href="${pageContext.request.contextPath}/bulletins/${bulletin.id}/edit" 
                                class="btn btn-warning">
                                 <i class="fas fa-edit"></i> 編輯公告
                             </a>
@@ -189,7 +196,7 @@
                 </div>
 
                 <!-- 附件下載 -->
-                <c:if test="${not empty bulletin.attachmentPath}">
+                <c:if test="${not empty bulletin.attachmentFilename}">
                     <div class="card attachment-card">
                         <div class="card-header">
                             <h6 class="card-title mb-0">
@@ -199,8 +206,8 @@
                         <div class="card-body">
                             <div class="text-center">
                                 <i class="fas fa-file fa-3x text-primary mb-3"></i>
-                                <p class="mb-2">${bulletin.attachmentPath}</p>
-                                <a href="${pageContext.request.contextPath}/bulletins/download/${bulletin.attachmentPath}" 
+                                <p class="mb-2">${bulletin.attachmentFilename}</p>
+                                <a href="${pageContext.request.contextPath}/uploads/${bulletin.attachmentPath}" 
                                    class="btn btn-primary">
                                     <i class="fas fa-download"></i> 下載附件
                                 </a>
@@ -276,7 +283,7 @@
         function confirmDelete(id, title) {
             document.getElementById('deleteTitle').textContent = title;
             document.getElementById('deleteForm').action = 
-                '${pageContext.request.contextPath}/bulletins/delete/' + id;
+                '${pageContext.request.contextPath}/bulletins/' + id + '/delete';
             
             var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
             deleteModal.show();

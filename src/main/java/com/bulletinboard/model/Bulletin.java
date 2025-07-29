@@ -1,60 +1,66 @@
 package com.bulletinboard.model;
 
 import javax.persistence.*;
+// import javax.validation.constraints.NotBlank;
+// import javax.validation.constraints.NotNull;
+// import javax.validation.constraints.Size;
 import java.time.LocalDate;
 
-/**
- * 公告欄實體類別
- * 對應資料庫的 bulletin_board 表格
- */
 @Entity
 @Table(name = "bulletin_board")
-public class BulletinBoard {
+public class Bulletin {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id")
-    private Integer id;
+    private Long id;
 
+    // @NotBlank(message = "標題不能為空")
+    // @Size(max = 200, message = "標題長度不能超過200字")
     @Column(name = "title", nullable = false, length = 200)
     private String title;
 
+    // @NotBlank(message = "公布者不能為空")
+    // @Size(max = 100, message = "公布者名稱不能超過100字")
     @Column(name = "publisher", nullable = false, length = 100)
     private String publisher;
 
+    // @NotNull(message = "發佈日期不能為空")
     @Column(name = "publish_date", nullable = false)
     private LocalDate publishDate;
 
+    // @NotNull(message = "截止日期不能為空")
     @Column(name = "end_date", nullable = false)
     private LocalDate endDate;
 
-    @Column(name = "content", columnDefinition = "TEXT")
+    // @NotBlank(message = "公布內容不能為空")
+    @Column(name = "content", nullable = false, columnDefinition = "TEXT")
     private String content;
 
     @Column(name = "attachment_path", length = 500)
     private String attachmentPath;
 
-    // 預設建構子（Hibernate 需要）
-    public BulletinBoard() {
+    @Column(name = "attachment_filename", length = 255)
+    private String attachmentFilename;
+
+    // Constructors
+    public Bulletin() {
     }
 
-    // 建構子
-    public BulletinBoard(String title, String publisher, LocalDate publishDate,
-            LocalDate endDate, String content, String attachmentPath) {
+    public Bulletin(String title, String publisher, LocalDate publishDate, LocalDate endDate, String content) {
+        this();
         this.title = title;
         this.publisher = publisher;
         this.publishDate = publishDate;
         this.endDate = endDate;
         this.content = content;
-        this.attachmentPath = attachmentPath;
     }
 
-    // Getter 和 Setter 方法
-    public Integer getId() {
+    // Getters and Setters
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -98,6 +104,7 @@ public class BulletinBoard {
         this.content = content;
     }
 
+
     public String getAttachmentPath() {
         return attachmentPath;
     }
@@ -106,16 +113,32 @@ public class BulletinBoard {
         this.attachmentPath = attachmentPath;
     }
 
+    public String getAttachmentFilename() {
+        return attachmentFilename;
+    }
+
+    public void setAttachmentFilename(String attachmentFilename) {
+        this.attachmentFilename = attachmentFilename;
+    }
+
+
+    // Helper methods
+    public boolean isExpired() {
+        return endDate.isBefore(LocalDate.now());
+    }
+
+    public boolean hasAttachment() {
+        return attachmentFilename != null && !attachmentFilename.trim().isEmpty();
+    }
+
     @Override
     public String toString() {
-        return "BulletinBoard{" +
+        return "Bulletin{" +
                 "id=" + id +
                 ", title='" + title + '\'' +
                 ", publisher='" + publisher + '\'' +
                 ", publishDate=" + publishDate +
                 ", endDate=" + endDate +
-                ", content='" + content + '\'' +
-                ", attachmentPath='" + attachmentPath + '\'' +
                 '}';
     }
 }

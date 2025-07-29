@@ -12,7 +12,7 @@
     <!-- Font Awesome -->
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <!-- Rich Text Editor -->
-    <script src="https://cdn.tiny.cloud/1/no-api-key/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    <script src="https://cdn.ckeditor.com/ckeditor5/39.0.1/classic/ckeditor.js"></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
@@ -33,7 +33,7 @@
             <div class="col">
                 <h2>
                     <c:choose>
-                        <c:when test="${action == 'create'}">
+                        <c:when test="${bulletin.id == null}">
                             <i class="fas fa-plus"></i> 新增公告
                         </c:when>
                         <c:otherwise>
@@ -48,7 +48,7 @@
                         </li>
                         <li class="breadcrumb-item active">
                             <c:choose>
-                                <c:when test="${action == 'create'}">新增公告</c:when>
+                                <c:when test="${bulletin.id == null}">新增公告</c:when>
                                 <c:otherwise>編輯公告</c:otherwise>
                             </c:choose>
                         </li>
@@ -70,8 +70,8 @@
             <div class="card-body">
                 <form method="post" enctype="multipart/form-data" id="bulletinForm"
                       action="<c:choose>
-                                <c:when test='${action == \"create\"}'>${pageContext.request.contextPath}/bulletins/create</c:when>
-                                <c:otherwise>${pageContext.request.contextPath}/bulletins/update/${bulletin.id}</c:otherwise>
+                                <c:when test='${bulletin.id == null}'>${pageContext.request.contextPath}/bulletins</c:when>
+                                <c:otherwise>${pageContext.request.contextPath}/bulletins/${bulletin.id}</c:otherwise>
                               </c:choose>">
                     
                     <!-- 標題 -->
@@ -140,14 +140,14 @@
                                accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip,.rar,.jpg,.jpeg,.png,.gif">
                         
                         <!-- 顯示現有附件 -->
-                        <c:if test="${not empty bulletin.attachmentPath && action != 'create'}">
+                        <c:if test="${not empty bulletin.attachmentFilename && bulletin.id != null}">
                             <div class="mt-2">
                                 <div class="alert alert-info">
                                     <i class="fas fa-info-circle"></i> 
                                     目前附件：
-                                    <a href="${pageContext.request.contextPath}/bulletins/download/${bulletin.attachmentPath}" 
+                                    <a href="${pageContext.request.contextPath}/uploads/${bulletin.attachmentPath}" 
                                        class="alert-link">
-                                        ${bulletin.attachmentPath}
+                                        ${bulletin.attachmentFilename}
                                     </a>
                                     <br>
                                     <small class="text-muted">如需更換附件，請選擇新檔案；若不選擇檔案則保留原附件。</small>
@@ -166,7 +166,7 @@
                             <button type="submit" class="btn btn-primary">
                                 <i class="fas fa-save"></i> 
                                 <c:choose>
-                                    <c:when test="${action == 'create'}">建立公告</c:when>
+                                    <c:when test="${bulletin.id == null}">建立公告</c:when>
                                     <c:otherwise>更新公告</c:otherwise>
                                 </c:choose>
                             </button>
@@ -189,22 +189,41 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     
     <script>
-        // 初始化 TinyMCE 富文本編輯器
-        tinymce.init({
-            selector: '#content',
-            height: 300,
-            menubar: false,
-            plugins: [
-                'advlist', 'autolink', 'lists', 'link', 'image', 'charmap', 'preview',
-                'anchor', 'searchreplace', 'visualblocks', 'code', 'fullscreen',
-                'insertdatetime', 'media', 'table', 'help', 'wordcount'
-            ],
-            toolbar: 'undo redo | blocks | bold italic forecolor | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | removeformat | help',
-            content_style: 'body { font-family: -apple-system, BlinkMacSystemFont, San Francisco, Segoe UI, Roboto, Helvetica Neue, sans-serif; font-size: 14px; }'
-        });
+        // 初始化 CKEditor 富文本編輯器
+        let editor;
+        ClassicEditor
+            .create(document.querySelector('#content'), {
+                toolbar: [
+                    'heading', '|',
+                    'bold', 'italic', 'underline', '|',
+                    'bulletedList', 'numberedList', '|',
+                    'outdent', 'indent', '|',
+                    'blockQuote', 'insertTable', '|',
+                    'undo', 'redo'
+                ],
+                heading: {
+                    options: [
+                        { model: 'paragraph', title: '段落', class: 'ck-heading_paragraph' },
+                        { model: 'heading1', view: 'h1', title: '標題 1', class: 'ck-heading_heading1' },
+                        { model: 'heading2', view: 'h2', title: '標題 2', class: 'ck-heading_heading2' },
+                        { model: 'heading3', view: 'h3', title: '標題 3', class: 'ck-heading_heading3' }
+                    ]
+                }
+            })
+            .then(newEditor => {
+                editor = newEditor;
+            })
+            .catch(error => {
+                console.error(error);
+            });
 
         // 表單驗證
         document.getElementById('bulletinForm').addEventListener('submit', function(e) {
+            // 同步 CKEditor 內容到 textarea
+            if (editor) {
+                document.querySelector('#content').value = editor.getData();
+            }
+            
             const publishDate = new Date(document.getElementById('publishDate').value);
             const endDate = new Date(document.getElementById('endDate').value);
             
