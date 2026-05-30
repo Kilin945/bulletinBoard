@@ -1,0 +1,16 @@
+# Build output
+target/
+build/
+*.war
+*.class
+
+# Logs
+*.log
+
+# IDE
+.vscode/
+.idea/
+*.iml
+
+# OS
+.DS_Store
